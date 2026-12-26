@@ -2515,6 +2515,32 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+// TECHITO profile is compiled into this Windows fork; no Pro configuration
+// generator or external signed custom.txt is needed. Keep the upstream signature
+// verification in read_custom_client unchanged.
+#[cfg(target_os = "windows")]
+pub fn load_custom_client() {
+    *config::APP_NAME.write().unwrap() = "TECHITO".to_owned();
+    let mut settings = config::OVERWRITE_SETTINGS.write().unwrap();
+    for (key, value) in [
+        ("custom-rendezvous-server", "remoto.techito.net:21116"),
+        ("relay-server", "remoto.techito.net:21117"),
+        ("key", "dmsrRlnNspi0kidbFyqPrHwQ2kPAkcFfThAobX6bVvc="),
+        ("approve-mode", "click"),
+        ("verification-method", "use-temporary-password"),
+        ("allow-hide-cm", "N"),
+        ("direct-server", "N"),
+    ] {
+        settings.insert(key.to_owned(), value.to_owned());
+    }
+    drop(settings);
+    config::DEFAULT_LOCAL_SETTINGS.write().unwrap().insert("lang".to_owned(), "es".to_owned());
+    let mut hard = config::HARD_SETTINGS.write().unwrap();
+    hard.insert("conn-type".to_owned(), "incoming".to_owned());
+    hard.insert("disable-tcp-listen".to_owned(), "Y".to_owned());
+}
+
+#[cfg(not(target_os = "windows"))]
 pub fn load_custom_client() {
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
