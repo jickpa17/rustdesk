@@ -8,6 +8,7 @@ on:
       - '.github/workflows/techito-windows.yml'
       - 'src/**'
       - 'flutter/**'
+      - 'res/icon.ico'
   workflow_dispatch:
 permissions:
   contents: read
@@ -230,6 +231,8 @@ jobs:
         run: |
           # The build's own features, so the tests see the code that ships.
           FEATURES=$(python3 ./build.py --portable --flutter --skip-portable-pack --hwcodec ${{ matrix.job.build-args }} --print-features)
+          # Run the previously failing regression first, then all tests (no exclusions).
+          cargo test --locked --release --lib --features "$FEATURES" client::login_method::tests::request_approval_preserves_saved_password -- --exact --nocapture
           cargo test --locked --release --lib --features "$FEATURES"
           # Its Windows tests run nowhere else.
           cargo test --locked --release -p clipboard

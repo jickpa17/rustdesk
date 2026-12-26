@@ -232,7 +232,17 @@ mod tests {
         let id = format!("skip-saved-password-test-{}", uuid::Uuid::new_v4());
         let mut config = PeerConfig::default();
         config.password = vec![3; 32];
+        // A real saved peer has a platform. PeerConfig::batch_peers removes
+        // entries with an empty platform, including this fixture during a
+        // concurrent recent-peers refresh.
+        config.info.platform = "Windows".to_owned();
         config.store(&id);
+        assert_eq!(
+            PeerConfig::load(&id).password,
+            config.password,
+            "fixture password must survive the initial store"
+        );
+        assert_eq!(PeerConfig::peers(Some(vec![id.clone()])).len(), 1);
         let session = Session::<FlutterHandler>::default();
         {
             let mut lc = session.lc.write().unwrap();
@@ -262,11 +272,21 @@ mod tests {
         );
         let first = received_password(&mut peer).await;
         assert!(first.is_empty());
+        assert_eq!(
+            PeerConfig::load(&id).password,
+            config.password,
+            "requesting approval must not erase the saved password"
+        );
         session
             .lc
             .write()
             .unwrap()
-            .handle_peer_info(&PeerInfo::default());
+            .handle_peer_info(&PeerInfo {
+                platform: "Windows".into(),
+                ..Default::default()
+            });
+        // A recent-peers refresh must keep the valid peer and its password.
+        assert_eq!(PeerConfig::peers(Some(vec![id.clone()])).len(), 1);
         let saved = PeerConfig::load(&id).password;
         PeerConfig::remove(&id);
         assert_eq!(saved, config.password);

@@ -88,17 +88,19 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       Align(
         alignment: Alignment.center,
         child: isWindows && appName == 'TECHITO'
-            ? const Padding(
-                padding: EdgeInsets.fromLTRB(12, 8, 12, 16),
+            ? Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
                 child: Column(
                   children: [
-                    Text('TECHITO',
+                    Image.asset('assets/techito_logo.png', width: 100, height: 82,
+                        fit: BoxFit.contain, semanticLabel: 'Logotipo TECHITO'),
+                    const Text('TECHITO',
                         style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF1865B6))),
-                    SizedBox(height: 6),
-                    Text('Soporte remoto', textAlign: TextAlign.center,
+                    const SizedBox(height: 6),
+                    const Text('Soporte remoto', textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                    SizedBox(height: 8),
-                    Text('Comparte tu ID con el técnico y autoriza la conexión cuando aparezca la solicitud.',
+                    const SizedBox(height: 8),
+                    const Text('Comparte tu ID con el técnico y autoriza la conexión cuando aparezca la solicitud.',
                         textAlign: TextAlign.center),
                   ],
                 ),
