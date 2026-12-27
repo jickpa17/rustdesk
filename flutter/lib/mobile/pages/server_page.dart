@@ -210,6 +210,25 @@ class _ServerPageState extends State<ServerPage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
+                        if (bind.mainGetAppNameSync() == 'TECHITO')
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+                            child: Column(
+                              children: [
+                                Image.asset('assets/techito_logo.png',
+                                    width: 100, height: 75,
+                                    fit: BoxFit.contain,
+                                    semanticLabel: 'Logotipo TECHITO'),
+                                const Text('Soporte remoto TECHITO',
+                                    style: TextStyle(fontSize: 20,
+                                        fontWeight: FontWeight.w600)),
+                                const SizedBox(height: 8),
+                                const Text(
+                                    'Comparte tu ID con el técnico y autoriza la conexión únicamente si solicitaste el servicio.',
+                                    textAlign: TextAlign.center),
+                              ],
+                            ),
+                          ),
                         buildPresetPasswordWarningMobile(),
                         gFFI.serverModel.isStart
                             ? ServerInfo()

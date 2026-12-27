@@ -2515,10 +2515,10 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
-// TECHITO profile is compiled into this Windows fork; no Pro configuration
+// TECHITO profile is compiled into Windows and Android; no Pro configuration
 // generator or external signed custom.txt is needed. Keep the upstream signature
 // verification in read_custom_client unchanged.
-#[cfg(target_os = "windows")]
+#[cfg(any(target_os = "windows", target_os = "android"))]
 pub fn load_custom_client() {
     *config::APP_NAME.write().unwrap() = "TECHITO".to_owned();
     let mut settings = config::OVERWRITE_SETTINGS.write().unwrap();
@@ -2540,7 +2540,7 @@ pub fn load_custom_client() {
     hard.insert("disable-tcp-listen".to_owned(), "Y".to_owned());
 }
 
-#[cfg(not(target_os = "windows"))]
+#[cfg(not(any(target_os = "windows", target_os = "android")))]
 pub fn load_custom_client() {
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {

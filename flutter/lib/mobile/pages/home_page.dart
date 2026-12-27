@@ -53,8 +53,14 @@ class HomePageState extends State<HomePage> {
       ));
     }
     if (isAndroid && !bind.isOutgoingOnly()) {
-      _chatPageTabIndex = _pages.length;
-      _pages.addAll([ChatPage(type: ChatPageType.mobileMain), ServerPage()]);
+      if (bind.mainGetAppNameSync() == 'TECHITO' && bind.isIncomingOnly()) {
+        _pages.add(ServerPage());
+        _chatPageTabIndex = _pages.length;
+        _pages.add(ChatPage(type: ChatPageType.mobileMain));
+      } else {
+        _chatPageTabIndex = _pages.length;
+        _pages.addAll([ChatPage(type: ChatPageType.mobileMain), ServerPage()]);
+      }
     }
     _pages.add(SettingsPage());
   }
