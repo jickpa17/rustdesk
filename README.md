@@ -1,3 +1,28 @@
+# TECHITO Soporte
+
+**Open-source, consent-based remote technical assistance / Asistencia técnica remota con consentimiento.**
+
+TECHITO Soporte is a open-source fork of [RustDesk](https://github.com/rustdesk/rustdesk), maintained by TECHITO in Colombia. The pilot is intended for customers who explicitly request help and authorize each remote session. It uses a preconfigured TECHITO rendezvous and relay server to simplify setup. TECHITO also offers paid technical support; the client source remains available under the GNU AGPL-3.0. This is an independent fork, not an official RustDesk edition.
+
+**Status: development / controlled pilot.** The Windows x64 pilot compiled successfully but is unsigned; the Android ARM64 pilot is being developed separately. No signed public release is available yet. Do not ask customers to disable operating-system protections.
+
+- [Downloads and verification / Descargas y verificación](docs/TECHITO-DOWNLOADS.md)
+- [Code signing policy / Política de firma](docs/TECHITO-CODE-SIGNING.md)
+- [Privacy notice (draft for operator review) / Aviso de privacidad](docs/TECHITO-PRIVACY.md)
+- [Release and SignPath readiness checklist](docs/TECHITO-RELEASE-CHECKLIST.md)
+- [Build and acceptance notes](docs/TECHITO-SOPORTE.md)
+- [Source license: GNU AGPL-3.0](LICENCE)
+
+Windows source: [this TECHITO branch](https://github.com/jickpa17/rustdesk/tree/feat/techito-soporte-v1). Android source: [separate development branch](https://github.com/jickpa17/rustdesk/tree/feat/techito-android-v1).
+
+## Sobre TECHITO Soporte
+
+Cliente de asistencia remota basado en RustDesk, preparado para conectarse al servidor propio y solicitar autorización antes de una sesión de soporte. La configuración de Windows está orientada a recibir asistencia, no a acceso desatendido. Las funciones y garantías del piloto deben verificarse en equipos reales antes de ofrecerlo al público.
+
+Los avisos de autoría, documentación, licencia y enlaces originales de RustDesk se conservan a continuación. El contenido siguiente describe el proyecto upstream en general; no todas sus plataformas o funciones forman parte del piloto TECHITO.
+
+---
+
 <p align="center">
   <img src="res/logo-header.svg" alt="RustDesk - Your remote desktop"><br>
   <a href="#raw-steps-to-build">Build</a> •
