@@ -1554,6 +1554,21 @@ pub fn rename_exe_cmd(src_exe: &str, path: &str) -> ResultType<String> {
     }
 }
 
+// Unlike updates, a fresh install must normalize the copied executable before
+// registering shortcuts or services (the portable inner binary may be rustdesk.exe).
+fn copy_install_exe_cmd(src_exe: &str, exe: &str, path: &str) -> ResultType<String> {
+    let copy = copy_exe_cmd(src_exe, exe, path)?;
+    let rename = rename_exe_cmd(src_exe, path)?;
+    let rename = if rename.trim().is_empty() {
+        String::new()
+    } else {
+        format!("{} || exit /b 1", rename.trim())
+    };
+    Ok(format!(
+        "{copy}\n{rename}\nif not exist \"{exe}\" exit /b 1"
+    ))
+}
+
 #[inline]
 pub fn remove_meta_toml_cmd(is_msi: bool, path: &str) -> String {
     if is_msi && crate::is_custom_client() {
@@ -1848,7 +1863,7 @@ copy /Y \"{tmp_path}\\Uninstall {app_name}.lnk\" \"{path}\\\"
         build_date = crate::BUILD_DATE,
         sleep = if debug { "timeout 300" } else { "" },
         dels = if debug { "" } else { &dels },
-        copy_exe = copy_exe_cmd(&src_exe, &exe, &path)?,
+        copy_exe = copy_install_exe_cmd(&src_exe, &exe, &path)?,
         import_config = get_import_config(&exe),
     );
     run_cmds(
@@ -5013,6 +5028,30 @@ pub(super) fn get_pids_with_first_arg_by_wmic<S1: AsRef<str>, S2: AsRef<str>>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fresh_install_normalizes_executable_before_registration() {
+        let path = r"C:\Program Files\Test App";
+        let app_name = crate::get_app_name();
+        let exe = format!(r"{path}\{app_name}.exe");
+        let commands = copy_install_exe_cmd(
+            r"C:\Portable Client\different-name.exe",
+            &exe,
+            path,
+        )
+        .unwrap();
+        let rename = format!(
+            r#"move /Y "{path}\different-name.exe" "{exe}" || exit /b 1"#
+        );
+        let check = format!(r#"if not exist "{exe}" exit /b 1"#);
+        assert!(commands.find("XCOPY").unwrap() < commands.find(&rename).unwrap());
+        assert!(commands.find(&rename).unwrap() < commands.find(&check).unwrap());
+
+        let matching = format!(r"C:\Portable Client\{app_name}.exe");
+        let commands = copy_install_exe_cmd(&matching, &exe, path).unwrap();
+        assert!(!commands.contains("move /Y"));
+        assert!(commands.contains(&check));
+    }
 
     #[test]
     fn vbs_files_use_utf16le_with_bom_and_crlf() {
