@@ -76,6 +76,26 @@ jobs:
                tree \
                wget
 
+      # Provision and verify the SDK before the expensive native build.
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        env:
+          JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+
+      - name: Verify Android SDK
+        shell: bash
+        env:
+          JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+        run: |
+          set -euo pipefail
+          command -v sdkmanager
+          sdkmanager --version
+          test -f "$ANDROID_HOME/platforms/android-36/android.jar"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/aapt"
+
       - name: Checkout source code
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
@@ -206,7 +226,6 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$JAVA_HOME/bin:$PATH"
-          sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
           sed -i 's/org.gradle.jvmargs=-Xmx1024M/org.gradle.jvmargs=-Xmx2g/g' flutter/android/gradle.properties
           # Deliberately use Android's test certificate only for the distinct pilot package.
           sed -i 's/signingConfigs.release/signingConfigs.debug/g' flutter/android/app/build.gradle
