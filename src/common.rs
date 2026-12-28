@@ -2538,6 +2538,10 @@ pub fn load_custom_client() {
     let mut hard = config::HARD_SETTINGS.write().unwrap();
     hard.insert("conn-type".to_owned(), "incoming".to_owned());
     hard.insert("disable-tcp-listen".to_owned(), "Y".to_owned());
+    // Store packaging owns installation and updates. Never apply this to the EXE build.
+    if option_env!("TECHITO_MSIX_PILOT") == Some("1") {
+        hard.insert("disable-installation".to_owned(), "Y".to_owned());
+    }
 }
 
 #[cfg(not(target_os = "windows"))]
