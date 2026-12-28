@@ -108,6 +108,27 @@ pub fn core_main() -> Option<CoreMainAction> {
         }
         i += 1;
     }
+    // The MSIX compatibility pilot supports attended desktop sessions only.
+    // Prevent the legacy install/update/service/driver CLI entry points and elevation.
+    #[cfg(windows)]
+    if option_env!("TECHITO_MSIX_PILOT") == Some("1") {
+        if _is_elevate || _is_run_as_system || _is_quick_support
+            || args.iter().any(|arg| matches!(arg.as_str(),
+                "--install" | "--silent-install" | "--uninstall" | "--update"
+                | "--after-install" | "--before-uninstall" | "--install-service"
+                | "--uninstall-service" | "--service" | "--portable-service"
+                | "--install-idd" | "--uninstall-amyuni-idd"
+                | "--install-remote-printer" | "--uninstall-remote-printer"
+                | "--uninstall-cert" | "--remove"))
+        {
+            return None;
+        }
+        if crate::platform::is_installed() {
+            // Avoid attaching to a pre-existing traditional TECHITO service.
+            log::warn!("MSIX pilot requires a clean TECHITO test environment.");
+            return None;
+        }
+    }
     #[cfg(any(target_os = "linux", target_os = "windows"))]
     if args.is_empty() {
         #[cfg(target_os = "linux")]
@@ -179,6 +200,9 @@ pub fn core_main() -> Option<CoreMainAction> {
             && (is_quick_support_exe(&arg_exe)
                 || config::LocalConfig::get_option("pre-elevate-service") == "Y"
                 || (!click_setup && crate::platform::is_elevated(None).unwrap_or(false)));
+        if option_env!("TECHITO_MSIX_PILOT") == Some("1") {
+            _is_quick_support = false;
+        }
         crate::portable_service::client::set_quick_support(_is_quick_support);
     }
     let mut log_name = "".to_owned();
